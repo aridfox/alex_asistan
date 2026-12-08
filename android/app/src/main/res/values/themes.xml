@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.AlexAssistant" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:statusBarColor">#090D1A</item>
+        <item name="android:navigationBarColor">#0B1020</item>
+        <item name="android:windowBackground">#090D1A</item>
+    </style>
+</resources>

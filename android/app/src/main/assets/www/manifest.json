@@ -1,0 +1,26 @@
+{
+  "name": "Alex — Kişisel Asistan",
+  "short_name": "Alex",
+  "description": "Sohbet, görev hatırlatıcı, hava durumu, alarm, hızlı tarayıcı, hastalık tarifleri ve moral rehberi sunan kişisel asistan.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090d1a",
+  "theme_color": "#0f172a",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

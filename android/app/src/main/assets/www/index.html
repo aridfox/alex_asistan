@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Alex — Kişisel Asistan</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="Alex" class="brand-icon" id="brandIcon" />
+        <div class="brand-text">
+          <div class="brand-title">
+            <span>Alex</span>
+            <span class="status-dot" title="Hazır"></span>
+          </div>
+          <div class="brand-subtitle" id="headerSubtitle">Kişisel Asistanın</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="voiceToggleBtn" title="Sesli Yanıt Aç/Kapat" aria-label="Sesli yanıt">
+          <span id="voiceToggleIcon">🔇</span>
+        </button>
+        <button class="icon-btn" id="installPwaBtn" title="Uygulamayı Yükle" hidden aria-label="Yükle">📲</button>
+        <button class="icon-btn" id="openSettingsBtn" title="Ayarlar" aria-label="Ayarlar">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- 1. CHAT VIEW -->
+      <section class="view active" id="view-chat" aria-label="Alex ile Sohbet">
+        <div class="quick-summary-bar" id="quickSummaryBar">
+          <div class="summary-pill" data-goto="weather">
+            <span id="miniWeatherIcon">⛅</span>
+            <span id="miniWeatherText">Hava yükleniyor...</span>
+          </div>
+          <div class="summary-pill" data-goto="tasks">
+            <span>📌</span>
+            <span id="miniTasksText">0 görev</span>
+          </div>
+          <div class="summary-pill" data-goto="browser">
+            <span>🎓</span>
+            <span>e-Okul Kontrol</span>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="chat-chips" id="chatChips">
+          <button class="chip" data-prompt="Bugün hava nasıl?">⛅ Hava durumu</button>
+          <button class="chip" data-prompt="Sabah 07:30'a alarm kur">⏰ 07:30 Alarm</button>
+          <button class="chip" data-prompt="Yarın için ders çalış hatırlatıcısı ekle">📝 Hatırlatıcı ekle</button>
+          <button class="chip" data-prompt="e-Okul'u aç notlarıma bakacağım">🎓 e-Okul'u aç</button>
+          <button class="chip" data-prompt="Boğazım ağrıyor ne iyi gelir?">🍵 Hastalık tarifi</button>
+          <button class="chip" data-prompt="Bugün moralim biraz bozuk tavsiye ver">💙 Moral tavsiyesi</button>
+        </div>
+
+        <form class="chat-input-bar" id="chatForm">
+          <button type="button" class="mic-btn" id="micBtn" title="Sesle yaz" aria-label="Mikrofon">🎙️</button>
+          <input
+            type="text"
+            id="chatInput"
+            placeholder="Alex'e bir şey yaz veya komut ver..."
+            autocomplete="off"
+          />
+          <button type="submit" class="send-btn" aria-label="Gönder">➤</button>
+        </form>
+      </section>
+
+      <!-- 2. TASKS & ALARMS VIEW -->
+      <section class="view" id="view-tasks" aria-label="Görevler ve Alarmlar">
+        <div class="segment-tabs">
+          <button class="seg-btn active" data-subtab="tasks-panel">📌 Görev & Hatırlatıcı</button>
+          <button class="seg-btn" data-subtab="alarms-panel">⏰ Alarmlar & Sayaç</button>
+        </div>
+
+        <div class="subpanel active" id="tasks-panel">
+          <form class="card form-card" id="taskForm">
+            <h3>Yeni Hatırlatıcı</h3>
+            <div class="form-row">
+              <input type="text" id="taskTitle" placeholder="Örn: e-Okul notlarına bak, ödevi teslim et..." required />
+            </div>
+            <div class="form-grid-2">
+              <input type="datetime-local" id="taskDue" />
+              <select id="taskCategory">
+                <option value="Okul">🎓 Okul</option>
+                <option value="Kişisel">⭐ Kişisel</option>
+                <option value="Sağlık">🩺 Sağlık</option>
+                <option value="Alışveriş">🛒 Alışveriş</option>
+              </select>
+            </div>
+            <button type="submit" class="primary-btn">+ Hatırlatıcı Ekle</button>
+          </form>
+
+          <div class="filter-row">
+            <button class="filter-pill active" data-filter="all">Tümü</button>
+            <button class="filter-pill" data-filter="pending">Bekleyenler</button>
+            <button class="filter-pill" data-filter="done">Tamamlananlar</button>
+          </div>
+
+          <div class="item-list" id="taskList"></div>
+        </div>
+
+        <div class="subpanel" id="alarms-panel">
+          <form class="card form-card" id="alarmForm">
+            <h3>Yeni Alarm Kur</h3>
+            <p class="hint-text" id="alarmEnvHint"></p>
+            <div class="form-grid-2">
+              <input type="time" id="alarmTime" required />
+              <input type="text" id="alarmLabel" placeholder="Alarm etiketi (Örn: Okul)" />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="primary-btn">⏰ Alarm Kur</button>
+              <button type="button" class="secondary-btn" id="testRingBtn">🔔 Sesi Test Et</button>
+            </div>
+          </form>
+
+          <div class="card">
+            <h3>Hızlı Geri Sayım</h3>
+            <div class="timer-presets">
+              <button class="chip" data-minutes="5">5 dk</button>
+              <button class="chip" data-minutes="15">15 dk</button>
+              <button class="chip" data-minutes="25">25 dk (Odak)</button>
+              <button class="chip" data-minutes="45">45 dk</button>
+            </div>
+            <div class="countdown-box" id="countdownBox" hidden>
+              <div class="countdown-time" id="countdownDisplay">00:00</div>
+              <button type="button" class="danger-btn" id="cancelTimerBtn">Durdur</button>
+            </div>
+          </div>
+
+          <div class="item-list" id="alarmList"></div>
+        </div>
+      </section>
+
+      <!-- 3. WEATHER VIEW -->
+      <section class="view" id="view-weather" aria-label="Hava Durumu">
+        <form class="card search-city-form" id="citySearchForm">
+          <input type="text" id="cityInput" placeholder="Şehir ara (ör. İstanbul, Ankara, İzmir)..." />
+          <button type="submit" class="primary-btn">Ara</button>
+        </form>
+
+        <div class="card weather-hero" id="weatherHero">
+          <div class="weather-loading">Hava durumu yükleniyor...</div>
+        </div>
+
+        <div class="card">
+          <h3>Alex'in Giyim & Gün Önerisi</h3>
+          <p id="weatherAdviceText" class="advice-copy">—</p>
+        </div>
+
+        <div class="card">
+          <h3>5 Günlük Tahmin</h3>
+          <div class="forecast-list" id="forecastList"></div>
+        </div>
+      </section>
+
+      <!-- 4. BROWSER & PERSONAL SITES VIEW -->
+      <section class="view" id="view-browser" aria-label="Tarayıcı ve Özel Siteler">
+        <div class="card info-banner">
+          <div>
+            <strong>🔒 Güvenli Tarayıcı & Kişisel Site Yardımcısı</strong>
+            <p class="hint-text">
+              Kişisel notlarınız ve kısayollarınız yalnızca telefonunuzda saklanır. e-Okul gibi güvenlik doğrulamalı (CAPTCHA) sitelerde girişi siz yaparsınız; Alex tek dokunuşla açar ve son kontrol zamanınızı takip eder.
+            </p>
+          </div>
+        </div>
+
+        <form class="card url-bar" id="quickUrlForm">
+          <input type="text" id="quickUrlInput" placeholder="Site adresi veya arama (ör. e-okul.meb.gov.tr)..." />
+          <button type="submit" class="primary-btn">Git</button>
+        </form>
+
+        <div class="section-header">
+          <h3>Kayıtlı Sitelerim</h3>
+          <button class="small-btn" id="toggleAddSiteBtn">+ Site Ekle</button>
+        </div>
+
+        <form class="card form-card" id="addSiteForm" hidden>
+          <input type="text" id="siteNameInput" placeholder="Site adı (ör. Üniversite OBS)" required />
+          <input type="url" id="siteUrlInput" placeholder="https://..." required />
+          <input type="text" id="siteNoteInput" placeholder="Kendine not (ör. Vize notlarını kontrol et - Şifre yazmayın)" />
+          <button type="submit" class="primary-btn">Kaydet</button>
+        </form>
+
+        <div class="site-grid" id="siteList"></div>
+      </section>
+
+      <!-- 5. CARE, RECIPES & ADVICE VIEW -->
+      <section class="view" id="view-care" aria-label="Tarifler ve Moral Rehberi">
+        <div class="segment-tabs">
+          <button class="seg-btn active" data-caretab="recipes-panel">🍵 Hastalık Tarifleri</button>
+          <button class="seg-btn" data-caretab="advice-panel">💙 Moral & Nefes</button>
+        </div>
+
+        <div class="subpanel active" id="recipes-panel">
+          <div class="card notice-warn">
+            <strong>🩺 Sağlık Notu:</strong> Bu tarifler evde destek amaçlıdır. Yüksek ateş, nefes darlığı veya 2-3 günden uzun süren şikayetlerde mutlaka doktora başvurun.
+          </div>
+          <div class="filter-row" id="recipeFilters">
+            <button class="filter-pill active" data-rcat="Tümü">Tümü</button>
+            <button class="filter-pill" data-rcat="Boğaz & Öksürük">Boğaz</button>
+            <button class="filter-pill" data-rcat="Soğuk Algınlığı">Grip</button>
+            <button class="filter-pill" data-rcat="Mide">Mide</button>
+            <button class="filter-pill" data-rcat="Baş & Yorgunluk">Yorgunluk</button>
+          </div>
+          <div class="card-stack" id="recipeList"></div>
+        </div>
+
+        <div class="subpanel" id="advice-panel">
+          <div class="card breathing-card">
+            <h3>🌬️ 4-7-8 Sakinleşme Nefesi</h3>
+            <p class="hint-text">Stresli veya bunalmış hissettiğinde Alex ile birlikte uygula.</p>
+            <div class="breath-circle" id="breathCircle">Hazır</div>
+            <div class="breath-status" id="breathStatus">Başlamak için dokun</div>
+            <button type="button" class="primary-btn" id="breathBtn">Nefes Egzersizini Başlat</button>
+          </div>
+
+          <div class="card">
+            <h3>Durumuna Göre Alex'ten Tavsiye</h3>
+            <div class="mood-grid" id="moodGrid"></div>
+            <div class="mood-response" id="moodResponse" hidden></div>
+          </div>
+
+          <div class="card">
+            <h3>📝 Zor Günler İçin Kendi Notum</h3>
+            <textarea id="journalInput" rows="3" placeholder="Kendine hatırlatmak istediğin güzel bir söz veya bugün hissettiklerini yaz..."></textarea>
+            <button type="button" class="secondary-btn" id="saveJournalBtn">Notu Kaydet</button>
+            <div class="hint-text" id="journalSavedMsg"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Ana menü">
+      <button class="nav-btn active" data-view="chat">
+        <span class="nav-icon">💬</span>
+        <span class="nav-label">Alex</span>
+      </button>
+      <button class="nav-btn" data-view="tasks">
+        <span class="nav-icon">⏰</span>
+        <span class="nav-label">Görev/Alarm</span>
+      </button>
+      <button class="nav-btn" data-view="weather">
+        <span class="nav-icon">⛅</span>
+        <span class="nav-label">Hava</span>
+      </button>
+      <button class="nav-btn" data-view="browser">
+        <span class="nav-icon">🌐</span>
+        <span class="nav-label">Tarayıcı</span>
+      </button>
+      <button class="nav-btn" data-view="care">
+        <span class="nav-icon">❤️</span>
+        <span class="nav-label">İyi Hisset</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Alarm Ringing Modal -->
+  <div class="modal-backdrop" id="alarmRingModal" hidden>
+    <div class="modal-card alarm-ringing">
+      <div class="ring-emoji">⏰</div>
+      <h2 id="ringingTitle">Alarm!</h2>
+      <p id="ringingTime">07:30</p>
+      <button class="primary-btn" id="stopRingBtn">Alarmı Kapat</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚙️ Alex Ayarları</h2>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <form id="settingsForm" class="settings-form">
+        <label>
+          <span>Sana Nasıl Hitap Edeyim?</span>
+          <input type="text" id="settingUserName" placeholder="Örn: Esra, Ahmet..." />
+        </label>
+        <label>
+          <span>Varsayılan Şehir (Hava Durumu)</span>
+          <input type="text" id="settingCity" placeholder="İstanbul" />
+        </label>
+        <label>
+          <span>Gemini API Anahtarı (İsteğe Bağlı)</span>
+          <input type="password" id="settingGeminiKey" placeholder="AIza... (boş bırakılırsa yerel zekâ çalışır)" />
+          <small class="hint-text">Anahtar yalnızca cihazınızda saklanır; girilirse Alex tam yapay zekâ ile sohbet eder.</small>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="settingVoiceAuto" />
+          <span>Alex'in yanıtlarını sesli oku</span>
+        </label>
+        <button type="submit" class="primary-btn">Ayarları Kaydet</button>
+      </form>
+      <hr class="divider" />
+      <div class="install-help">
+        <h4>📱 Android'e Kurulum</h4>
+        <p class="hint-text" id="androidModeStatus"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
